@@ -1,39 +1,43 @@
-use crossterm::event::KeyCode;
+use crossterm::{
+    event::{self, Event, KeyCode, KeyEventKind},
+    cursor::{MoveLeft, MoveRight, MoveUp, MoveDown},
+};
+use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
 use std::io::{self, Write};
 
 fn main() -> io::Result<()> {
-
-    // raw mode to read raw bytes one at a time without needing enter to let the program handle the input
-    crossterm::terminal::enable_raw_mode()
-        .expect("failed to enable raw mode");
-
+    // raw mode to receive each key press immediately without waiting for enter
+    enable_raw_mode()?;
 
     print!("\r\n"); // start printing on a new line
+    io::stdout().flush()?;
+
     loop {
-        // try and read keypresses from the user
-        let event = crossterm::event::read().expect("failed to read event");
-        match event {
-            crossterm::event::Event::Key(key) => {
-                // print each key the user types
-                match key.code{
-                    KeyCode::Char('q')=>{
-                        println!("Pressed {:?}. Quitting the app...", key.code);
-                        break
-                    }
-                    KeyCode::Char(c) =>{
-                        print!("{}", c);
-                    } ,
-                    KeyCode::Backspace => print!("Backspace\r\n"),
-                    KeyCode::Enter => print!("\r\n"),
-                    _ => println!("Pressed {:?} which is not handled soz!\r\n", key.code)
+        match event::read()? {
+            // try and read keypresses from the user
+            Event::Key(key) if key.kind == KeyEventKind::Press => match key.code {
+                KeyCode::Char('q') => {
+                    print!("Pressed q. Quitting the app...\r\n");
+                    break;
                 }
-            }
-            _ => println!("Tried {:?} which is not handled soz!", event)
+                KeyCode::Char(c) => print!("{}", c),
+                KeyCode::Backspace => print!("Backspace\r\n"),
+                KeyCode::Enter => print!("\r\n"),
+
+                // movement
+                KeyCode::Left => {print!("{}", MoveLeft(1));}
+                KeyCode::Right => {print!("{}", MoveRight(1));}
+                KeyCode::Up => {print!("{}", MoveUp(1));}
+                KeyCode::Down => {print!("{}", MoveDown(1));}
+                _ => print!("Pressed {:?} which is not handled soz!\r\n", key.code),
+            },
+            // key releases, resizes, mouse events, etc.
+            _ => {}
         }
+
         io::stdout().flush()?; // flush once per every iteration
     }
 
-    crossterm::terminal::disable_raw_mode()
-        .expect("failed to disable raw mode");
+    disable_raw_mode()?;
     Ok(())
 }
