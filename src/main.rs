@@ -1,8 +1,4 @@
-use crossterm::{
-    event::{self, Event, KeyCode, KeyEventKind},
-    cursor::{MoveLeft, MoveRight, MoveUp, MoveDown},
-    terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
-};
+use crossterm::{event::{self, Event, KeyCode, KeyEventKind}, cursor::{MoveLeft, MoveRight, MoveUp, MoveDown}, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode}, cursor, terminal, execute};
 use std::io::{self, Write};
 
 fn main() -> io::Result<()> {
@@ -30,24 +26,40 @@ fn main() -> io::Result<()> {
         {print!("{}", MoveDown(1));}
     }
 
+    fn print_character(character: char){
+        print!("{}", character);
+    }
+
     fn delete_character(delete_left: bool){
-        if delete_left {
-            cursor_left();
-            print!(" ");
-            cursor_left();
-        } else {
-            cursor_right();
-            println!(" ");
-            cursor_right();
+        let cursor_position = cursor::position().unwrap(); //
+        let line_size = terminal::size().unwrap(); // get the total size of the terminal
+
+        //print!("{:?}", line_size);
+
+        if cursor_position.0 == 0 {
+            // if cursor is at the very left, go up
+            cursor_up();
+            print!("{}", cursor::MoveToColumn(line_size.0)) // move at the end of a line
+        }else {
+            if delete_left {
+                cursor_left();
+                print!(" ");
+                cursor_left();
+            } else {
+                cursor_right();
+                println!(" ");
+                cursor_right();
+            }
         }
     }
 
+    // ===== Reading keypresses
     loop {
         match event::read()? {
             // try and read keypresses from the user
             Event::Key(key) if key.kind == KeyEventKind::Press => match key.code {
 
-                KeyCode::Char(c) => print!("{}", c),
+                KeyCode::Char(c) => print_character(c),
 
                 // Clear a letter
                 KeyCode::Backspace => {
