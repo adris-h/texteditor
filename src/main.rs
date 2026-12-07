@@ -16,13 +16,15 @@ fn main() -> io::Result<()> {
         match event::read()? {
             // try and read keypresses from the user
             Event::Key(key) if key.kind == KeyEventKind::Press => match key.code {
-                KeyCode::Char('q') => {
-                    print!("Pressed q. Quitting the app...\r\n");
-                    break;
-                }
+
                 KeyCode::Char(c) => print!("{}", c),
                 KeyCode::Backspace => print!("Backspace\r\n"),
                 KeyCode::Enter => print!("\r\n"),
+
+                KeyCode::Esc => {
+                    print!("\r\nPressed {:?}. Quitting the app...\r\n", key.code);
+                    break;
+                }
 
                 // movement
                 KeyCode::Left => {print!("{}", MoveLeft(1));}
