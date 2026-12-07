@@ -1,9 +1,11 @@
-use crossterm::{event::{self, Event, KeyCode, KeyEventKind}, cursor::{MoveLeft, MoveRight, MoveUp, MoveDown}, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode}, cursor, terminal, execute};
-use std::io::{self, Write};
+use crossterm::{event::{self, Event, KeyCode, KeyEventKind}, cursor::{MoveLeft, MoveRight, MoveUp, MoveDown, MoveTo}, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode}, cursor, terminal, execute};
+use std::io::{self, stdout, Write};
 
 fn main() -> io::Result<()> {
     // raw mode to receive each key press immediately without waiting for enter
     enable_raw_mode()?;
+
+    execute!(stdout(), Clear(ClearType::All), MoveTo(0, 0))?;
 
     print!("\r\n"); // start printing on a new line
     io::stdout().flush()?;
@@ -30,6 +32,8 @@ fn main() -> io::Result<()> {
         print!("{}", character);
     }
 
+
+    // TODO: wrap the text, delete last character when cursor wrapping
     fn delete_character(delete_left: bool){
         let cursor_position = cursor::position().unwrap(); //
         let line_size = terminal::size().unwrap(); // get the total size of the terminal
